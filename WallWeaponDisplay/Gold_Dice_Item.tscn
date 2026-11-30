@@ -12,12 +12,12 @@ resource_local_to_scene = true
 itemData = ExtResource("3")
 
 [sub_resource type="BoxShape3D" id="Box_Col"]
-size = Vector3(0.02, 0.02, 0.02)
+size = Vector3(0.03, 0.03, 0.03)
 
 [node name="Gold_Dice" type="RigidBody3D" node_paths=PackedStringArray("mesh", "collision") groups=["Item"]]
 collision_layer = 4
 collision_mask = 29
-mass = 0.05
+mass = 0.1
 physics_material_override = ExtResource("4")
 continuous_cd = true
 script = ExtResource("1")
@@ -30,7 +30,7 @@ layers = 4
 visibility_range_end = 25.0
 script = ExtResource("5")
 kind = "DICE"
-size = 0.01
+size = 0.02
 tex_path = "res://WallWeaponDisplay/Gold_Dice_Tex.png"
 
 [node name="Collision" type="CollisionShape3D" parent="."]

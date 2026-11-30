@@ -12,13 +12,13 @@ resource_local_to_scene = true
 itemData = ExtResource("3")
 
 [sub_resource type="CylinderShape3D" id="Box_Col"]
-height = 0.02
-radius = 0.012
+height = 0.03
+radius = 0.02
 
 [node name="Gold_Coin" type="RigidBody3D" node_paths=PackedStringArray("mesh", "collision") groups=["Item"]]
 collision_layer = 4
 collision_mask = 29
-mass = 0.05
+mass = 0.1
 physics_material_override = ExtResource("4")
 continuous_cd = true
 script = ExtResource("1")
@@ -30,12 +30,12 @@ collision = NodePath("Collision")
 layers = 4
 visibility_range_end = 25.0
 script = ExtResource("5")
-diameter = 0.02
-thickness = 0.004
+diameter = 0.04
+thickness = 0.008
 front_path = "res://WallWeaponDisplay/Gold_Coin_Front.png"
 back_path = "res://WallWeaponDisplay/Gold_Coin_Back.png"
 edge_path = "res://WallWeaponDisplay/Gold_Coin_Edge.png"
 
 [node name="Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011, 0)
 shape = SubResource("Box_Col")
