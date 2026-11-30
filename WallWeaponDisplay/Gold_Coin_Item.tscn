@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://c8gsmtigct4ni" path="res://Scripts/Pickup.gd" id="1"]
+[ext_resource type="Script" uid="uid://b56hal8ddyrhs" path="res://Scripts/SlotData.gd" id="2"]
+[ext_resource type="Resource" path="res://WallWeaponDisplay/Gold_Coin.tres" id="3"]
+[ext_resource type="PhysicsMaterial" uid="uid://symcw0jv0fgr" path="res://Items/Physics/Item_Physics.tres" id="4"]
+[ext_resource type="Script" path="res://WallWeaponDisplay/CoinMesh.gd" id="5"]
+
+[sub_resource type="Resource" id="Resource_slot"]
+script = ExtResource("2")
+resource_local_to_scene = true
+itemData = ExtResource("3")
+
+[sub_resource type="CylinderShape3D" id="Box_Col"]
+height = 0.004
+radius = 0.01
+
+[node name="Gold_Coin" type="RigidBody3D" node_paths=PackedStringArray("mesh", "collision") groups=["Item"]]
+collision_layer = 4
+collision_mask = 29
+mass = 0.05
+physics_material_override = ExtResource("4")
+continuous_cd = true
+script = ExtResource("1")
+slotData = SubResource("Resource_slot")
+mesh = NodePath("Mesh")
+collision = NodePath("Collision")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+layers = 4
+visibility_range_end = 25.0
+script = ExtResource("5")
+diameter = 0.02
+thickness = 0.004
+front_path = "res://WallWeaponDisplay/Gold_Coin_Front.png"
+back_path = "res://WallWeaponDisplay/Gold_Coin_Back.png"
+edge_path = "res://WallWeaponDisplay/Gold_Coin_Edge.png"
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Box_Col")

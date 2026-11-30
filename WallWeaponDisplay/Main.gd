@@ -16,6 +16,25 @@ const ITEMS := {
 	"Equipment_Rack2": ["res://WallWeaponDisplay/Equipment_Rack2_F.tres", "res://WallWeaponDisplay/Icon_Equipment_Rack2.png"],
 	"Key_Hook_Desk": ["res://WallWeaponDisplay/Key_Hook_Desk_F.tres", "res://WallWeaponDisplay/Icon_Key_Hook_Desk.png"],
 	"Key_Hook_Desk2": ["res://WallWeaponDisplay/Key_Hook_Desk2_F.tres", "res://WallWeaponDisplay/Icon_Key_Hook_Desk2.png"],
+	"Bandit_Figure": ["res://WallWeaponDisplay/Bandit_Figure.tres", "res://WallWeaponDisplay/Icon_Bandit_Figure.png"],
+	"Bandit_Figure_Black": ["res://WallWeaponDisplay/Bandit_Figure_Black.tres", "res://WallWeaponDisplay/Icon_Bandit_Figure_Black.png"],
+	"Bandit_Figure_Jeans": ["res://WallWeaponDisplay/Bandit_Figure_Jeans.tres", "res://WallWeaponDisplay/Icon_Bandit_Figure_Jeans.png"],
+	"Bandit_Figure_Brown": ["res://WallWeaponDisplay/Bandit_Figure_Brown.tres", "res://WallWeaponDisplay/Icon_Bandit_Figure_Brown.png"],
+	"Bandit_Figure_B_Dark": ["res://WallWeaponDisplay/Bandit_Figure_B_Dark.tres", "res://WallWeaponDisplay/Icon_Bandit_Figure_B_Dark.png"],
+	"Bandit_Figure_B_Grey": ["res://WallWeaponDisplay/Bandit_Figure_B_Grey.tres", "res://WallWeaponDisplay/Icon_Bandit_Figure_B_Grey.png"],
+	"Bandit_Figure_B_Green": ["res://WallWeaponDisplay/Bandit_Figure_B_Green.tres", "res://WallWeaponDisplay/Icon_Bandit_Figure_B_Green.png"],
+	"Bandit_Figure_C_Blue": ["res://WallWeaponDisplay/Bandit_Figure_C_Blue.tres", "res://WallWeaponDisplay/Icon_Bandit_Figure_C_Blue.png"],
+	"Bandit_Figure_C_Red": ["res://WallWeaponDisplay/Bandit_Figure_C_Red.tres", "res://WallWeaponDisplay/Icon_Bandit_Figure_C_Red.png"],
+	"Bandit_Figure_C_Dark": ["res://WallWeaponDisplay/Bandit_Figure_C_Dark.tres", "res://WallWeaponDisplay/Icon_Bandit_Figure_C_Dark.png"],
+	"Guard_Figure": ["res://WallWeaponDisplay/Guard_Figure.tres", "res://WallWeaponDisplay/Icon_Guard_Figure.png"],
+	"Military_Figure": ["res://WallWeaponDisplay/Military_Figure.tres", "res://WallWeaponDisplay/Icon_Military_Figure.png"],
+	"Generalist_Figure": ["res://WallWeaponDisplay/Generalist_Figure.tres", "res://WallWeaponDisplay/Icon_Generalist_Figure.png"],
+	"Doctor_Figure": ["res://WallWeaponDisplay/Doctor_Figure.tres", "res://WallWeaponDisplay/Icon_Doctor_Figure.png"],
+	"Gunsmith_Figure": ["res://WallWeaponDisplay/Gunsmith_Figure.tres", "res://WallWeaponDisplay/Icon_Gunsmith_Figure.png"],
+	"Gold_Dice": ["res://WallWeaponDisplay/Gold_Dice.tres", "res://WallWeaponDisplay/Icon_Gold_Dice.png"],
+	"Rubik_Cube": ["res://WallWeaponDisplay/Rubik_Cube.tres", "res://WallWeaponDisplay/Icon_Rubik_Cube.png"],
+	"Gold_Coin": ["res://WallWeaponDisplay/Gold_Coin.tres", "res://WallWeaponDisplay/Icon_Gold_Coin.png"],
+	"Gold_Phone": ["res://WallWeaponDisplay/Gold_Phone.tres", "res://WallWeaponDisplay/Icon_Gold_Phone.png"],
 	"Picture_Frame": ["res://WallWeaponDisplay/Picture_Frame_F.tres", "res://WallWeaponDisplay/Icon_Picture_Frame.png"],
 	"Picture_Frame_White": ["res://WallWeaponDisplay/Picture_Frame_White_F.tres", "res://WallWeaponDisplay/Icon_Picture_Frame_White.png"],
 	"Picture_Frame_Black": ["res://WallWeaponDisplay/Picture_Frame_Black_F.tres", "res://WallWeaponDisplay/Icon_Picture_Frame_Black.png"],
@@ -131,11 +150,146 @@ func _ready() -> void:
 	})
 	print("[WallWeaponDisplay] register_furniture -> ", result)
 	# the registry may hold its own copy of the item, so apply again on the registered entry
+	_register_loot_items(lib)
 	_apply_icons(lib)
+	_inject_loot()
 	get_tree().node_added.connect(_on_node_added)
 	await get_tree().process_frame
 	_apply_icons(lib)
+	_inject_loot()
 	_scan_for_traders(get_tree().root)
+
+# Items that are not sold by traders but spawn as loot (containers / floor): they are appended to
+# the game's master loot table (the item has civilian/industrial/military = true and rarity Legendary).
+const LOOT_ITEMS := ["res://WallWeaponDisplay/Bandit_Figure.tres", "res://WallWeaponDisplay/Bandit_Figure_Black.tres", "res://WallWeaponDisplay/Bandit_Figure_Jeans.tres", "res://WallWeaponDisplay/Bandit_Figure_Brown.tres", "res://WallWeaponDisplay/Bandit_Figure_B_Dark.tres", "res://WallWeaponDisplay/Bandit_Figure_B_Grey.tres", "res://WallWeaponDisplay/Bandit_Figure_B_Green.tres", "res://WallWeaponDisplay/Bandit_Figure_C_Blue.tres", "res://WallWeaponDisplay/Bandit_Figure_C_Red.tres", "res://WallWeaponDisplay/Bandit_Figure_C_Dark.tres", "res://WallWeaponDisplay/Guard_Figure.tres", "res://WallWeaponDisplay/Military_Figure.tres", "res://WallWeaponDisplay/Gold_Dice.tres", "res://WallWeaponDisplay/Rubik_Cube.tres", "res://WallWeaponDisplay/Gold_Coin.tres", "res://WallWeaponDisplay/Gold_Phone.tres"]
+
+# Normal (non-furniture) loot items: a pickup scene like canned food, not sold by any trader.
+func _register_loot_items(lib) -> void:
+	var entries := {
+		"Bandit_Figure": {
+			"item_path": "res://WallWeaponDisplay/Bandit_Figure.tres",
+			"scene_path": "res://WallWeaponDisplay/Bandit_Figure_Item.tscn",
+			"trader_pools": [],
+		},
+		"Bandit_Figure_Black": {
+			"item_path": "res://WallWeaponDisplay/Bandit_Figure_Black.tres",
+			"scene_path": "res://WallWeaponDisplay/Bandit_Figure_Black_Item.tscn",
+			"trader_pools": [],
+		},
+		"Bandit_Figure_Jeans": {
+			"item_path": "res://WallWeaponDisplay/Bandit_Figure_Jeans.tres",
+			"scene_path": "res://WallWeaponDisplay/Bandit_Figure_Jeans_Item.tscn",
+			"trader_pools": [],
+		},
+		"Bandit_Figure_Brown": {
+			"item_path": "res://WallWeaponDisplay/Bandit_Figure_Brown.tres",
+			"scene_path": "res://WallWeaponDisplay/Bandit_Figure_Brown_Item.tscn",
+			"trader_pools": [],
+		},
+		"Bandit_Figure_B_Dark": {
+			"item_path": "res://WallWeaponDisplay/Bandit_Figure_B_Dark.tres",
+			"scene_path": "res://WallWeaponDisplay/Bandit_Figure_B_Dark_Item.tscn",
+			"trader_pools": [],
+		},
+		"Bandit_Figure_B_Grey": {
+			"item_path": "res://WallWeaponDisplay/Bandit_Figure_B_Grey.tres",
+			"scene_path": "res://WallWeaponDisplay/Bandit_Figure_B_Grey_Item.tscn",
+			"trader_pools": [],
+		},
+		"Bandit_Figure_B_Green": {
+			"item_path": "res://WallWeaponDisplay/Bandit_Figure_B_Green.tres",
+			"scene_path": "res://WallWeaponDisplay/Bandit_Figure_B_Green_Item.tscn",
+			"trader_pools": [],
+		},
+		"Bandit_Figure_C_Blue": {
+			"item_path": "res://WallWeaponDisplay/Bandit_Figure_C_Blue.tres",
+			"scene_path": "res://WallWeaponDisplay/Bandit_Figure_C_Blue_Item.tscn",
+			"trader_pools": [],
+		},
+		"Bandit_Figure_C_Red": {
+			"item_path": "res://WallWeaponDisplay/Bandit_Figure_C_Red.tres",
+			"scene_path": "res://WallWeaponDisplay/Bandit_Figure_C_Red_Item.tscn",
+			"trader_pools": [],
+		},
+		"Bandit_Figure_C_Dark": {
+			"item_path": "res://WallWeaponDisplay/Bandit_Figure_C_Dark.tres",
+			"scene_path": "res://WallWeaponDisplay/Bandit_Figure_C_Dark_Item.tscn",
+			"trader_pools": [],
+		},
+		"Guard_Figure": {
+			"item_path": "res://WallWeaponDisplay/Guard_Figure.tres",
+			"scene_path": "res://WallWeaponDisplay/Guard_Figure_Item.tscn",
+			"trader_pools": [],
+		},
+		"Military_Figure": {
+			"item_path": "res://WallWeaponDisplay/Military_Figure.tres",
+			"scene_path": "res://WallWeaponDisplay/Military_Figure_Item.tscn",
+			"trader_pools": [],
+		},
+		"Generalist_Figure": {
+			"item_path": "res://WallWeaponDisplay/Generalist_Figure.tres",
+			"scene_path": "res://WallWeaponDisplay/Generalist_Figure_Item.tscn",
+			"trader_pools": [],
+		},
+		"Doctor_Figure": {
+			"item_path": "res://WallWeaponDisplay/Doctor_Figure.tres",
+			"scene_path": "res://WallWeaponDisplay/Doctor_Figure_Item.tscn",
+			"trader_pools": [],
+		},
+		"Gunsmith_Figure": {
+			"item_path": "res://WallWeaponDisplay/Gunsmith_Figure.tres",
+			"scene_path": "res://WallWeaponDisplay/Gunsmith_Figure_Item.tscn",
+			"trader_pools": [],
+		},
+		"Gold_Dice": {
+			"item_path": "res://WallWeaponDisplay/Gold_Dice.tres",
+			"scene_path": "res://WallWeaponDisplay/Gold_Dice_Item.tscn",
+			"trader_pools": [],
+		},
+		"Rubik_Cube": {
+			"item_path": "res://WallWeaponDisplay/Rubik_Cube.tres",
+			"scene_path": "res://WallWeaponDisplay/Rubik_Cube_Item.tscn",
+			"trader_pools": [],
+		},
+		"Gold_Coin": {
+			"item_path": "res://WallWeaponDisplay/Gold_Coin.tres",
+			"scene_path": "res://WallWeaponDisplay/Gold_Coin_Item.tscn",
+			"trader_pools": [],
+		},
+		"Gold_Phone": {
+			"item_path": "res://WallWeaponDisplay/Gold_Phone.tres",
+			"scene_path": "res://WallWeaponDisplay/Gold_Phone_Item.tscn",
+			"trader_pools": [],
+		},
+	}
+	var names := []
+	for m in lib.get_method_list():
+		if str(m["name"]).begins_with("register"):
+			names.append(m["name"])
+	print("[WallWeaponDisplay] loader register methods: ", names)
+	for fn in ["register_item", "register_items"]:
+		if lib.has_method(fn):
+			print("[WallWeaponDisplay] ", fn, " -> ", lib.call(fn, entries))
+			return
+	print("[WallWeaponDisplay] register_item missing, using register_furniture -> ", lib.register_furniture(entries))
+
+func _inject_loot() -> void:
+	var lt = load("res://Loot/LT_Master.tres")
+	if lt == null or not ("items" in lt):
+		push_warning("[WallWeaponDisplay] LT_Master not found - loot spawn disabled")
+		return
+	for path in LOOT_ITEMS:
+		var it = load(path)
+		if it == null:
+			continue
+		var present := false
+		for e in lt.items:
+			if e != null and e.file == it.file:
+				present = true
+				break
+		if not present:
+			lt.items.append(it)
+			print("[WallWeaponDisplay] added to loot table: ", it.file, " (", lt.items.size(), " items)")
 
 # The key hook textures are imported lossless without mipmaps, which is slow to sample at a
 # distance / at grazing angles. Rebuild them once with mipmaps at runtime.
@@ -201,6 +355,161 @@ func _scan_for_traders(node: Node) -> void:
 	for c in node.get_children():
 		_scan_for_traders(c)
 
+# ---- Trader tasks -----------------------------------------------------------------------------
+# Extra tasks appended to TraderData.tasks (TaskData: trader, name, difficulty, description,
+# deliver = items to hand in (one entry per piece), receive = reward items).
+const TASK_PLANS := {
+	"Generalist": [
+		{
+			"name": "The Last Collector",
+			"difficulty": "Intermediate",
+			"description": "This world used to have an ordinary life, you know. I don't want to forget it.\n\nBring me things that remind me of the old days: a cassette player, a clock, a board game, a bit of coffee, a few books and some old keepsake. Collect them for me and I'll have a little figure of myself made for you.\n\nIt's not just supplies I'm after. It's the memory of how peaceful life once was.",
+			"deliver": [
+				"res://Items/Electronics/Casette_Player/Casette_Player.tres",
+				"res://Items/Electronics/Alarm_Clock/Alarm_Clock.tres",
+				"res://Items/Misc/Board_Game/Board_Game.tres",
+				"res://Items/Consumables/Coffee/Coffee.tres",
+				"res://Items/Consumables/Coffee/Coffee.tres",
+				"res://Items/Books/Book_Children.tres",
+				"res://Items/Books/Book_Cooking.tres",
+				"res://Items/Books/Book_Fishing.tres",
+				"res://Items/Misc/Museum_Plate/Museum_Plate.tres",
+			],
+			"receive": ["res://WallWeaponDisplay/Generalist_Figure.tres", "res://Items/Consumables/Beer/Beer.tres"],
+		},
+	],
+	"Gunsmith": [
+		{
+			"name": "The Craftsman's Legacy",
+			"difficulty": "Hard",
+			"description": "The old craftsmen took care of their tools. Give a man a decent toolbox and most of what's broken can still be made to work.\n\nGo and gather what you can find: toolboxes, duct tape, batteries, nails and repair kits, plus one odd piece from a real workshop. I want to rebuild the workshop I used to have. Do this for me and I'll have a little figure of myself made for you.\n\nThe tools scattered out there are all that's left of the old workshop.",
+			"deliver": [
+				"res://Items/Misc/Toolbox/Toolbox.tres",
+				"res://Items/Misc/Duct_Tape/Duct_Tape.tres",
+				"res://Items/Misc/Duct_Tape/Duct_Tape.tres",
+				"res://Items/Misc/Duct_Tape/Duct_Tape.tres",
+				"res://Items/Misc/Duct_Tape/Duct_Tape.tres",
+				"res://Items/Misc/Duct_Tape/Duct_Tape.tres",
+				"res://Items/Electronics/Batteries/Batteries.tres",
+				"res://Items/Misc/Nails/Nails.tres",
+				"res://Items/Misc/Nails/Nails.tres",
+				"res://Items/Misc/Nails/Nails.tres",
+				"res://Items/Misc/Weapon_Repair_Kit/Weapon_Repair_Kit.tres",
+				"res://Items/Electronics/Battery_Cables/Battery_Cables.tres",
+			],
+			"receive": ["res://WallWeaponDisplay/Gunsmith_Figure.tres", {"path": "res://Items/Ammo/Ammo_46x30/Ammo_46x30.tres", "amount": 50}],
+		},
+	],
+	"Doctor": [
+		{
+			"name": "The Last Case File",
+			"difficulty": "Hard",
+			"description": "There must still be records of the patients I treated in this region. Names, charts, what I did for them and what I couldn't do. I don't want them to be lost.\n\nBring me the patient reports and the supplies I need to put the clinic back in order: medkits, antibiotics, antiseptic, saline and some bandages. Do this for me and I'll have a little figure of myself made for you.\n\nThrough those records, you'll learn about the people I once tried to save.",
+			"deliver": [
+				"res://Items/Lore/Patient_Report/Patient_Report.tres",
+				"res://Items/Lore/Patient_Report/Patient_Report.tres",
+				"res://Items/Medical/Medkit/Medkit.tres",
+				"res://Items/Medical/Medkit/Medkit.tres",
+				"res://Items/Medical/Antibiotics/Antibiotics.tres",
+				"res://Items/Medical/Antibiotics/Antibiotics.tres",
+				"res://Items/Medical/Antiseptic/Antiseptic.tres",
+				"res://Items/Medical/Antiseptic/Antiseptic.tres",
+				"res://Items/Medical/Saline/Saline.tres",
+				"res://Items/Medical/Saline/Saline.tres",
+				"res://Items/Medical/Saline/Saline.tres",
+				"res://Items/Medical/Bandage/Bandage.tres",
+				"res://Items/Medical/Bandage/Bandage.tres",
+				"res://Items/Medical/Bandage/Bandage.tres",
+			],
+			"receive": ["res://WallWeaponDisplay/Doctor_Figure.tres", "res://Items/Medical/AFAK/AFAK.tres"],
+		},
+	],
+}
+
+func _add_tasks(td) -> void:
+	var tname := str(td.name)
+	if not TASK_PLANS.has(tname) or not ("tasks" in td):
+		return
+	for plan in TASK_PLANS[tname]:
+		var exists := false
+		for t in td.tasks:
+			if t != null and str(t.name) == plan["name"]:
+				exists = true
+				break
+		if exists:
+			continue
+		var task = load("res://Scripts/TaskData.gd").new()
+		task.trader = tname
+		task.name = plan["name"]
+		task.difficulty = plan["difficulty"]
+		task.description = plan["description"]
+		var ok := true
+		for p in plan["deliver"]:
+			var it = load(p)
+			if it == null:
+				push_warning("[WallWeaponDisplay] task item not found: " + p)
+				ok = false
+				break
+			task.deliver.append(it)
+		for entry in plan["receive"]:
+			var rpath: String = entry if entry is String else str(entry["path"])
+			var it = load(rpath)
+			if it == null:
+				push_warning("[WallWeaponDisplay] task reward not found: " + rpath)
+				ok = false
+				break
+			if entry is Dictionary and it.get("stackable") == true and it.get("defaultAmount") != null:
+				# stackable reward with an exact amount: one copy of the item data per stack of that size
+				var remaining: int = int(entry["amount"])
+				var stack_max: int = maxi(1, int(it.get("maxAmount")) if it.get("maxAmount") != null else remaining)
+				while remaining > 0:
+					var part: int = mini(remaining, stack_max)
+					var cp = it.duplicate()
+					cp.set("defaultAmount", part)
+					task.receive.append(cp)
+					remaining -= part
+				continue
+			task.receive.append(it)
+		if ok:
+			td.tasks.append(task)
+			print("[WallWeaponDisplay] task added to ", tname, ": ", plan["name"])
+
+# The game computes the tax as base * (1 - completed / tasks), rounded to 10 %. The extra task of this mod
+# would shift that rounding (with 11 tasks the 6th completion no longer lowers the tax), so the tax is
+# calculated as if the extra tasks did not exist.
+func _fix_trader_tax() -> void:
+	if Engine.get_physics_frames() % 3 != 0:
+		return
+	var itf = get_node_or_null("/root/Map/Core/UI/Interface")
+	if itf == null or not ("trader" in itf):
+		return
+	var tr = itf.get("trader")
+	if tr == null or not is_instance_valid(tr) or not ("traderData" in tr) or not ("tasksCompleted" in tr):
+		return
+	var td = tr.get("traderData")
+	if td == null or not TASK_PLANS.has(str(td.name)):
+		return
+	var extra := []
+	for plan in TASK_PLANS[str(td.name)]:
+		extra.append(plan["name"])
+	var avail := 0
+	for t in td.tasks:
+		if t != null and not extra.has(str(t.name)):
+			avail += 1
+	var done := 0
+	for n in tr.tasksCompleted:
+		if not extra.has(str(n)):
+			done += 1
+	if avail <= 0:
+		return
+	var tax: float = float(td.tax) * (1.0 - float(done) / float(avail))
+	tax = maxf(0.0, round(tax / 10.0) * 10.0)
+	if int(tr.tax) != int(tax):
+		tr.tax = int(tax)
+		var lbl = itf.get("traderTax")
+		if lbl != null:
+			lbl.text = str(int(tax)) + "%"
+
 func _try_trader(node) -> void:
 	# untyped on purpose: the node may already have been freed when this runs
 	if node == null or not is_instance_valid(node) or _seen_traders.has(node.get_instance_id()):
@@ -208,6 +517,8 @@ func _try_trader(node) -> void:
 	if node.get_script() == null or not ("traderBucket" in node) or not ("traderData" in node):
 		return
 	var td = node.get("traderData")
+	if td != null:
+		_add_tasks(td)
 	if td == null or not TRADER_PLANS.has(str(td.name)):
 		return
 	var bucket = node.get("traderBucket")
@@ -265,6 +576,7 @@ var _hung := {}
 
 func _physics_process(_delta: float) -> void:
 	_track_frames()
+	_fix_trader_tax()
 	_follow_hooks()
 	_update_rack_spoof()
 	if _gd == null:
