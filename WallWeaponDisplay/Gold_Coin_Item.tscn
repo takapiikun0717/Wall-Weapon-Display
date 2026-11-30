@@ -12,8 +12,8 @@ resource_local_to_scene = true
 itemData = ExtResource("3")
 
 [sub_resource type="CylinderShape3D" id="Box_Col"]
-height = 0.004
-radius = 0.01
+height = 0.02
+radius = 0.012
 
 [node name="Gold_Coin" type="RigidBody3D" node_paths=PackedStringArray("mesh", "collision") groups=["Item"]]
 collision_layer = 4
@@ -37,4 +37,5 @@ back_path = "res://WallWeaponDisplay/Gold_Coin_Back.png"
 edge_path = "res://WallWeaponDisplay/Gold_Coin_Edge.png"
 
 [node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0)
 shape = SubResource("Box_Col")

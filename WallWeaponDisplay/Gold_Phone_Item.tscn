@@ -12,7 +12,7 @@ resource_local_to_scene = true
 itemData = ExtResource("3")
 
 [sub_resource type="BoxShape3D" id="Box_Col"]
-size = Vector3(0.07, 0.0075, 0.1505)
+size = Vector3(0.07, 0.02, 0.1505)
 
 [node name="Gold_Phone" type="RigidBody3D" node_paths=PackedStringArray("mesh", "collision") groups=["Item"]]
 collision_layer = 4
@@ -32,4 +32,5 @@ script = ExtResource("5")
 tex_path = "res://WallWeaponDisplay/Gold_Phone_Tex.png"
 
 [node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.00625, 0)
 shape = SubResource("Box_Col")

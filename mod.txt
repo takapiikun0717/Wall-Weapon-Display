@@ -1,7 +1,7 @@
 [mod]
 name="Wall Gear"
 id="wall_weapon_display"
-version="1.29.0"
+version="1.29.1"
 
 [autoload]
 WallWeaponDisplay="res://WallWeaponDisplay/Main.gd"
